@@ -21,8 +21,8 @@ The supplied reference (`https://solarexenergy.netlify.app/`) could not be opene
 The storefront is configured as a Cloudflare Worker with the OpenNext adapter. To connect it through Cloudflare Workers Builds:
 
 1. In **Workers & Pages**, open the `solarexenergy-shop` Worker and connect this GitHub repository. Select `main` as the production branch.
-2. In **Settings > Build**, set the root directory to the repository root (leave it at its default). Set the build command to `npm run build --workspace @solarex/store` and the deploy command to `npm run deploy --workspace @solarex/store`. Keep the dependency install command at its default so the root `package-lock.json` is used.
-3. Keep the Worker configuration in `apps/store/wrangler.jsonc`; the workspace deploy command runs from that app directory. The root `.nvmrc` and `packageManager` setting pin Node.js and npm for Workers Builds.
+2. In **Settings > Build**, set the root directory to `apps/store`. Set the build command to `npm run build` and the deploy command to `npm run deploy`. Keep automatic dependency installation enabled; npm resolves the workspace root and uses the repository's `package-lock.json`.
+3. Keep the Worker configuration in `apps/store/wrangler.jsonc`. The `apps/store/.nvmrc` and workspace `packageManager` setting pin Node.js and npm for Workers Builds.
 4. After the first successful deployment, add `shop.solarexenergy.com` under the Worker’s **Settings > Domains & Routes > Add > Custom Domain**. Cloudflare will configure the required DNS record for a zone managed by the same Cloudflare account.
 
 The NestJS API is not part of this Worker deployment and must remain on a Node.js host. If/when the storefront calls it, configure the API origin and CORS allowlist for `https://shop.solarexenergy.com`; do not put API secrets in the storefront or in build variables.
