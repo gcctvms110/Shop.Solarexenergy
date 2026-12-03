@@ -6,6 +6,7 @@
   "scripts": {
     "dev:store": "npm run dev --workspace @solarex/store",
     "dev:api": "npm run start:dev --workspace @solarex/api",
+    "deploy:store": "npm run deploy --workspace @solarex/store",
     "build": "npm run build --workspace @solarex/store && npm run build --workspace @solarex/api"
   }
 }
