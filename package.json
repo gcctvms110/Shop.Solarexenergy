@@ -1,0 +1,10 @@
+{
+  "name": "solarex-energy-shop",
+  "private": true,
+  "workspaces": ["apps/store", "apps/api"],
+  "scripts": {
+    "dev:store": "npm run dev --workspace @solarex/store",
+    "dev:api": "npm run start:dev --workspace @solarex/api",
+    "build": "npm run build --workspace @solarex/store && npm run build --workspace @solarex/api"
+  }
+}
