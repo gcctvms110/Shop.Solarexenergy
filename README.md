@@ -18,7 +18,7 @@ The supplied reference (`https://solarexenergy.netlify.app/`) could not be opene
 
 ### Deployment outline
 
-1. Provision Cloudflare DNS, a Workers project configured with OpenNext, and attach `shop.solarexenergy.com` as its custom domain. Build/deploy with the OpenNext Cloudflare adapter (`npm run build` then `npx opennextjs-cloudflare build` and `npx opennextjs-cloudflare deploy`, subject to the adapter version pinned by the project).
+1. Provision Cloudflare DNS, a Workers project configured with OpenNext, and attach `shop.solarexenergy.com` as its custom domain. From the repository root, build and deploy the storefront with `npm run build --workspace @solarex/store` and `npm run deploy --workspace @solarex/store`. The OpenNext build command runs the Next.js build with the standalone output settings required by the adapter.
 2. Deploy NestJS to a managed Node.js service and expose it as `api.shop.solarexenergy.com`; configure health checks and TLS. Set `FRONTEND_ORIGIN=https://shop.solarexenergy.com` and an exact CORS allowlist.
 3. Provision PostgreSQL, Redis, R2, mail, and backups. Apply Prisma migrations from a controlled release job, not from every app startup.
 4. Store `DATABASE_URL`, `REDIS_URL`, session secrets, R2 credentials, mail credentials, payment keys, and webhook secrets only in the API host's secret manager. Store only public API origin and other non-secret public settings in the storefront environment.
