@@ -20,7 +20,7 @@ The supplied reference (`https://solarexenergy.netlify.app/`) could not be opene
 
 The storefront is configured as a Cloudflare Worker with the OpenNext adapter. To connect it through Cloudflare Workers Builds:
 
-1. In **Workers & Pages**, open the `solarexenergy-shop` Worker and connect this GitHub repository. Select `main` as the production branch.
+1. In **Workers & Pages**, open the `shop-solarexenergy` Worker and connect this GitHub repository. Select `main` as the production branch.
 2. In **Settings > Build**, set the root directory to `apps/store`. Set the build command to `npm run build` and the deploy command to `npm run deploy`. Keep automatic dependency installation enabled; npm resolves the workspace root and uses the repository's `package-lock.json`.
 3. Keep the Worker configuration in `apps/store/wrangler.jsonc`. The `apps/store/.nvmrc` and workspace `packageManager` setting pin Node.js and npm for Workers Builds.
 4. After the first successful deployment, add `shop.solarexenergy.com` under the Worker’s **Settings > Domains & Routes > Add > Custom Domain**. Cloudflare will configure the required DNS record for a zone managed by the same Cloudflare account.
