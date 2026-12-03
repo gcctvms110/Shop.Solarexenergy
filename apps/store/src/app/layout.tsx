@@ -3,8 +3,8 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://shop.solarexenergy.pk"),
-  title: { default: "Solar Panels & Batteries | Solarex Energy", template: "%s | Solarex Energy" },
-  description: "Explore solar energy products and request a quote from Solarex Energy.",
+  title: { default: "Solarex Energy Store", template: "%s | Solarex Energy" },
+  description: "Browse solar batteries and hybrid inverters from Solarex Energy.",
   alternates: { canonical: "/" },
 };
 
