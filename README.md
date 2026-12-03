@@ -16,15 +16,24 @@ The supplied reference (`https://solarexenergy.netlify.app/`) could not be opene
 - **Production routing:** `shop.solarexenergy.com` points only to the Cloudflare Pages/Workers frontend custom domain. API uses a separately hosted origin such as `api.shop.solarexenergy.com`, proxied through a Cloudflare Worker route or directly to the API host. Keep the existing apex/main-site DNS records untouched. Enable Cloudflare proxy, TLS Full (strict), WAF managed rules, rate limits, and caching only for public static/catalog responses; bypass cache for account, cart, checkout, admin, and API mutations.
 - **Managed services:** Select PostgreSQL, Redis, and mail services with production backups/retention and region suitable for the business. Keep all credentials in deployment secrets, never in client bundles or Git.
 
-### Deployment outline
+### Cloudflare Workers deployment
 
-1. Provision Cloudflare DNS, a Workers project configured with OpenNext, and attach `shop.solarexenergy.com` as its custom domain. From the repository root, build and deploy the storefront with `npm run build --workspace @solarex/store` and `npm run deploy --workspace @solarex/store`. The OpenNext build command runs the Next.js build with the standalone output settings required by the adapter.
-2. Deploy NestJS to a managed Node.js service and expose it as `api.shop.solarexenergy.com`; configure health checks and TLS. Set `FRONTEND_ORIGIN=https://shop.solarexenergy.com` and an exact CORS allowlist.
-3. Provision PostgreSQL, Redis, R2, mail, and backups. Apply Prisma migrations from a controlled release job, not from every app startup.
-4. Store `DATABASE_URL`, `REDIS_URL`, session secrets, R2 credentials, mail credentials, payment keys, and webhook secrets only in the API host's secret manager. Store only public API origin and other non-secret public settings in the storefront environment.
-5. Add DNS only for the store/API subdomains, verify TLS and webhook callback URLs in each provider sandbox, then switch payment credentials after end-to-end verification.
+The storefront is configured as a Cloudflare Worker with the OpenNext adapter. To connect it through Cloudflare Workers Builds:
 
-Exact DNS target values, provider commands, and environment names depend on the chosen Cloudflare and API host projects, which do not exist in this repository yet. This repository has no deployment credentials or DNS access, so deployment cannot be performed from the current workspace. Never alter existing main-site records as part of this work.
+1. In **Workers & Pages**, open the `solarexenergy-shop` Worker and connect this GitHub repository. Select `main` as the production branch.
+2. In **Settings > Build**, set the root directory to the repository root (leave it at its default). Set the build command to `npm run build --workspace @solarex/store` and the deploy command to `npm run deploy --workspace @solarex/store`. Keep the dependency install command at its default so the root `package-lock.json` is used.
+3. Keep the Worker configuration in `apps/store/wrangler.jsonc`; the workspace deploy command runs from that app directory. The root `.nvmrc` and `packageManager` setting pin Node.js and npm for Workers Builds.
+4. After the first successful deployment, add `shop.solarexenergy.com` under the Worker’s **Settings > Domains & Routes > Add > Custom Domain**. Cloudflare will configure the required DNS record for a zone managed by the same Cloudflare account.
+
+The NestJS API is not part of this Worker deployment and must remain on a Node.js host. If/when the storefront calls it, configure the API origin and CORS allowlist for `https://shop.solarexenergy.com`; do not put API secrets in the storefront or in build variables.
+
+For a local build and publish from the repository root, run `npm ci`, `npm run build --workspace @solarex/store`, then `npm run deploy --workspace @solarex/store`. The deploy command requires Cloudflare authentication. To deploy from CI, use Workers Builds so Cloudflare manages its deployment token.
+
+### API and data services
+
+The API is a separate Node.js deployment. Provision PostgreSQL, Redis, R2, mail, and backups for the services that need them, and apply Prisma migrations from a controlled release job rather than app startup. Store database, session, storage, mail, payment, and webhook credentials only in the API host's secret manager. When API hosting is ready, add DNS only for the store/API subdomains and verify TLS and payment callbacks before enabling production credentials.
+
+The Cloudflare account, Git connection, custom domain, and API hosting credentials must be configured in their respective dashboards; they are not stored in this repository. Never alter existing main-site records as part of this work.
 
 ## Business data required before launch
 

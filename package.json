@@ -1,6 +1,7 @@
 {
   "name": "solarex-energy-shop",
   "private": true,
+  "packageManager": "npm@11.19.1",
   "workspaces": ["apps/store", "apps/api"],
   "scripts": {
     "dev:store": "npm run dev --workspace @solarex/store",
