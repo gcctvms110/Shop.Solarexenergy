@@ -43,6 +43,10 @@ function parseLines(value: unknown): CartLine[] | null {
 }
 
 export async function GET() {
+  if (!process.env.CLERK_SECRET_KEY || !process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY) {
+    return Response.json({ error: "Authentication is not configured for this deployment." }, { status: 503 });
+  }
+
   const { userId } = await auth();
   if (!userId) return Response.json({ error: "Sign in to view order history." }, { status: 401 });
 
@@ -83,6 +87,10 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  if (!process.env.CLERK_SECRET_KEY || !process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY) {
+    return Response.json({ error: "Authentication is not configured for this deployment." }, { status: 503 });
+  }
+
   const { userId } = await auth();
   if (!userId) return Response.json({ error: "Sign in before checking out." }, { status: 401 });
 

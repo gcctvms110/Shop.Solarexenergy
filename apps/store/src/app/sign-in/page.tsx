@@ -7,7 +7,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { PageShell } from "@/components/page-shell";
 import { getAuthRedirectTarget } from "@/lib/auth-redirect";
 
-export default function SignInPage() {
+function ClerkSignInForm() {
   const { signIn, fetchStatus } = useSignIn();
   const { isSignedIn } = useUser();
   const router = useRouter();
@@ -22,23 +22,19 @@ export default function SignInPage() {
 
   async function sendCode(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const formData = new FormData(event.currentTarget);
-    const submittedEmail = String(formData.get("email") ?? "").trim();
+    const submittedEmail = String(new FormData(event.currentTarget).get("email") ?? "").trim();
     setMessage("");
-
     try {
       const { error } = await signIn.create({ identifier: submittedEmail });
       if (error) {
         setMessage(error.longMessage ?? error.message);
         return;
       }
-
       const { error: codeError } = await signIn.emailCode.sendCode();
       if (codeError) {
         setMessage(codeError.longMessage ?? codeError.message);
         return;
       }
-
       setEmail(submittedEmail);
       setStep("code");
       setMessage(`A verification code was sent to ${submittedEmail}.`);
@@ -49,10 +45,8 @@ export default function SignInPage() {
 
   async function verifyCode(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const formData = new FormData(event.currentTarget);
-    const code = String(formData.get("code") ?? "").trim();
+    const code = String(new FormData(event.currentTarget).get("code") ?? "").trim();
     setMessage("");
-
     try {
       const { error } = await signIn.emailCode.verifyCode({ code });
       if (error) {
@@ -63,7 +57,6 @@ export default function SignInPage() {
         setMessage("Sign-in needs another verification step. Please contact support.");
         return;
       }
-
       await signIn.finalize();
       router.replace(getAuthRedirectTarget());
     } catch (error) {
@@ -91,17 +84,13 @@ export default function SignInPage() {
           {step === "email" ? (
             <form className="auth-form" onSubmit={sendCode}>
               <label>Email address<input name="email" type="email" autoComplete="email" required /></label>
-              <button className="button button-primary button-full" type="submit" disabled={busy}>
-                {busy ? "Sending code..." : "Send sign-in code"}
-              </button>
+              <button className="button button-primary button-full" type="submit" disabled={busy}>{busy ? "Sending code..." : "Send sign-in code"}</button>
             </form>
           ) : (
             <form className="auth-form" onSubmit={verifyCode}>
               <p className="muted-copy">Enter the code sent to <strong>{email}</strong>.</p>
               <label>Verification code<input name="code" type="text" inputMode="numeric" autoComplete="one-time-code" required /></label>
-              <button className="button button-primary button-full" type="submit" disabled={busy}>
-                {busy ? "Verifying..." : "Verify and sign in"}
-              </button>
+              <button className="button button-primary button-full" type="submit" disabled={busy}>{busy ? "Verifying..." : "Verify and sign in"}</button>
               <button className="text-button" type="button" onClick={resendCode} disabled={busy}>Send a new code</button>
             </form>
           )}
@@ -111,4 +100,22 @@ export default function SignInPage() {
       </main>
     </PageShell>
   );
+}
+
+export default function SignInPage() {
+  if (!process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY) {
+    return (
+      <PageShell>
+        <main className="container auth-page">
+          <section className="auth-card">
+            <p className="eyebrow">ACCOUNT UNAVAILABLE</p>
+            <h1>Sign-in is not configured</h1>
+            <p className="muted-copy">The Solarex team needs to configure Clerk authentication before account sign-in can be used.</p>
+            <Link className="button button-primary" href="/">Return to store</Link>
+          </section>
+        </main>
+      </PageShell>
+    );
+  }
+  return <ClerkSignInForm />;
 }

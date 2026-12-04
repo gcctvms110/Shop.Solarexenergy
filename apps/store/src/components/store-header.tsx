@@ -5,10 +5,28 @@ import { UserButton, useUser } from "@clerk/nextjs";
 import { useEffect, useState } from "react";
 import { getCart, getComparedIds, STORE_UPDATED_EVENT } from "@/lib/store-state";
 
-export function StoreHeader() {
+function ClerkHeaderActions() {
   const { isLoaded, isSignedIn } = useUser();
+
+  if (!isLoaded) return null;
+
+  return isSignedIn ? (
+    <>
+      <Link href="/account">My dashboard</Link>
+      <UserButton />
+    </>
+  ) : (
+    <>
+      <Link href="/sign-in">Sign in</Link>
+      <Link href="/sign-up">Create account</Link>
+    </>
+  );
+}
+
+export function StoreHeader() {
   const [cartCount, setCartCount] = useState(0);
   const [compareCount, setCompareCount] = useState(0);
+  const clerkConfigured = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
 
   useEffect(() => {
     const refreshCounts = () => {
@@ -37,17 +55,12 @@ export function StoreHeader() {
           <button type="submit" aria-label="Search">⌕</button>
         </form>
         <div className="header-actions">
-          {isLoaded && (isSignedIn ? (
-            <>
-              <Link href="/account">My dashboard</Link>
-              <UserButton />
-            </>
-          ) : (
+          {clerkConfigured ? <ClerkHeaderActions /> : (
             <>
               <Link href="/sign-in">Sign in</Link>
               <Link href="/sign-up">Create account</Link>
             </>
-          ))}
+          )}
           <Link href="/compare">Compare <span className="count-pill">{compareCount}</span></Link>
           <Link className="cart-button" href="/cart">Cart <span className="count-pill">{cartCount}</span></Link>
         </div>

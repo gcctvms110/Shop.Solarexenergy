@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useUser } from "@clerk/nextjs";
 
-export default function AccountDashboardPage() {
+function ClerkAccountDashboard() {
   const { isLoaded, user } = useUser();
 
   return (
@@ -27,4 +27,17 @@ export default function AccountDashboardPage() {
       <p className="account-preview-note">Until a payment provider is connected, saved orders are marked as previews and are not confirmed purchases.</p>
     </section>
   );
+}
+
+export default function AccountDashboardPage() {
+  if (!process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY) {
+    return (
+      <section className="account-content">
+        <h2>Account unavailable</h2>
+        <p className="muted-copy">Authentication is not configured for this deployment.</p>
+      </section>
+    );
+  }
+
+  return <ClerkAccountDashboard />;
 }

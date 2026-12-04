@@ -3,6 +3,15 @@
 import { UserProfile } from "@clerk/nextjs";
 
 export default function AccountSettingsPage() {
+  if (!process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY) {
+    return (
+      <section className="account-content">
+        <h2>Account settings unavailable</h2>
+        <p className="muted-copy">Authentication is not configured for this deployment.</p>
+      </section>
+    );
+  }
+
   return (
     <section className="account-content">
       <h2>Account settings</h2>
