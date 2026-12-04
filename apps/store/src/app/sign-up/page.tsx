@@ -1,17 +1,84 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState, type FormEvent } from "react";
+import { useSignUp, useUser } from "@clerk/nextjs";
+import { useRouter } from "next/navigation";
+import { useEffect, useState, type FormEvent } from "react";
 import { PageShell } from "@/components/page-shell";
+import { getAuthRedirectTarget } from "@/lib/auth-redirect";
 
 export default function SignUpPage() {
-  const formRef = useRef<HTMLFormElement>(null);
+  const { signUp, fetchStatus } = useSignUp();
+  const { isSignedIn } = useUser();
+  const router = useRouter();
+  const [step, setStep] = useState<"email" | "code">("email");
+  const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
+  const busy = fetchStatus === "fetching";
 
-  function previewSignUp(event: FormEvent<HTMLFormElement>) {
+  useEffect(() => {
+    if (isSignedIn && step === "email") router.replace("/account");
+  }, [isSignedIn, router, step]);
+
+  async function sendCode(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    formRef.current?.reset();
-    setMessage("Account creation is not connected. No profile or credentials were saved or sent.");
+    const formData = new FormData(event.currentTarget);
+    const submittedEmail = String(formData.get("email") ?? "").trim();
+    setMessage("");
+
+    try {
+      const { error } = await signUp.create({ emailAddress: submittedEmail });
+      if (error) {
+        setMessage(error.longMessage ?? error.message);
+        return;
+      }
+
+      const { error: codeError } = await signUp.verifications.sendEmailCode();
+      if (codeError) {
+        setMessage(codeError.longMessage ?? codeError.message);
+        return;
+      }
+
+      setEmail(submittedEmail);
+      setStep("code");
+      setMessage(`A verification code was sent to ${submittedEmail}.`);
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Unable to send a verification code. Please try again.");
+    }
+  }
+
+  async function verifyCode(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    const code = String(formData.get("code") ?? "").trim();
+    setMessage("");
+
+    try {
+      const { error } = await signUp.verifications.verifyEmailCode({ code });
+      if (error) {
+        setMessage(error.longMessage ?? error.message);
+        return;
+      }
+      if (signUp.status !== "complete") {
+        setMessage("Your account needs additional information. Please contact support.");
+        return;
+      }
+
+      await signUp.finalize();
+      router.replace(getAuthRedirectTarget());
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Unable to verify this code. Please try again.");
+    }
+  }
+
+  async function resendCode() {
+    setMessage("");
+    try {
+      const { error } = await signUp.verifications.sendEmailCode();
+      setMessage(error ? error.longMessage ?? error.message : `A new verification code was sent to ${email}.`);
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Unable to resend the code. Please try again.");
+    }
   }
 
   return (
@@ -20,17 +87,26 @@ export default function SignUpPage() {
         <section className="auth-card">
           <p className="eyebrow">JOIN SOLAREX</p>
           <h1>Create an account</h1>
-          <p className="muted-copy">Account creation is not connected in this frontend-only store.</p>
-          <div className="demo-notice warning"><strong>Preview only</strong><span>Do not use a real password. This form does not create an account or store credentials.</span></div>
-          <form ref={formRef} className="auth-form" autoComplete="off" onSubmit={previewSignUp}>
-            <label>Full name<input name="name" autoComplete="off" required /></label>
-            <label>Email address<input name="email" type="email" autoComplete="off" required /></label>
-            <label>Password<input name="password" type="password" autoComplete="off" minLength={8} required /></label>
-            <button className="button button-primary button-full" type="submit">Preview sign up</button>
-          </form>
-          {message && <p className="form-message" role="status">{message}</p>}
+          <p className="muted-copy">Verify your email with a one-time code to finish creating your account.</p>
+          {step === "email" ? (
+            <form className="auth-form" onSubmit={sendCode}>
+              <label>Email address<input name="email" type="email" autoComplete="email" required /></label>
+              <button className="button button-primary button-full" type="submit" disabled={busy}>
+                {busy ? "Sending code..." : "Send verification code"}
+              </button>
+            </form>
+          ) : (
+            <form className="auth-form" onSubmit={verifyCode}>
+              <p className="muted-copy">Enter the code sent to <strong>{email}</strong>.</p>
+              <label>Verification code<input name="code" type="text" inputMode="numeric" autoComplete="one-time-code" required /></label>
+              <button className="button button-primary button-full" type="submit" disabled={busy}>
+                {busy ? "Verifying..." : "Verify and create account"}
+              </button>
+              <button className="text-button" type="button" onClick={resendCode} disabled={busy}>Send a new code</button>
+            </form>
+          )}
+          {message && <p className="auth-feedback" role="status">{message}</p>}
           <p className="auth-switch">Already registered? <Link href="/sign-in">Sign in</Link></p>
-          <Link className="text-link" href="/products">Continue as guest →</Link>
         </section>
       </main>
     </PageShell>

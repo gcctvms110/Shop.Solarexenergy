@@ -127,9 +127,9 @@ export function getCompletedOrder() {
   return readOrder(COMPLETED_ORDER_KEY);
 }
 
-export function completeDemoOrder() {
-  const order = getPendingOrder();
-  if (!order) throw new Error("There is no pending demo order.");
+export function completeDemoOrder(order: DemoOrder) {
+  if (!isDemoOrder(order)) throw new Error("Cannot complete an invalid demo order.");
+  if (!getPendingOrder()) throw new Error("There is no pending demo order.");
 
   window.sessionStorage.setItem(COMPLETED_ORDER_KEY, JSON.stringify(order));
   window.sessionStorage.removeItem(PENDING_ORDER_KEY);

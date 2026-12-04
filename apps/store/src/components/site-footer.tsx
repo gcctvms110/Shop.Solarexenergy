@@ -16,7 +16,7 @@ export function SiteFooter() {
           <Link href="/compare">Compare</Link>
           <Link href="/contact">Contact</Link>
           <Link href="/cart">Your cart</Link>
-          <Link href="/sign-in">Account</Link>
+          <Link href="/account">Account</Link>
         </div>
         <p className="footer-demo">Product orders, accounts and payments are still in preview and are not connected.</p>
       </div>

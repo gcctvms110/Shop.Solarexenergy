@@ -16,12 +16,35 @@ const paymentOptions = [
 export default function PaymentPage() {
   const router = useRouter();
   const [order, setOrder] = useState<DemoOrder | null>(null);
+  const [notice, setNotice] = useState("");
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => setOrder(getPendingOrder()), []);
 
-  function finishDemoOrder() {
-    completeDemoOrder();
-    router.push("/order-confirmation");
+  async function finishDemoOrder() {
+    if (!order || saving) return;
+    setSaving(true);
+    setNotice("");
+
+    try {
+      const response = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ lines: order.lines }),
+      });
+      const result = await response.json() as { order?: DemoOrder; error?: string };
+      if (!response.ok || !result.order) {
+        setNotice(result.error ?? "Unable to save this order preview. Please try again.");
+        return;
+      }
+
+      completeDemoOrder(result.order);
+      router.push("/order-confirmation");
+    } catch (reason) {
+      setNotice(reason instanceof Error ? reason.message : "Unable to save this order preview. Please try again.");
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
@@ -54,7 +77,8 @@ export default function PaymentPage() {
                 <p>These options will be available once checkout is connected.</p>
               </div>
               <div className="payment-option-list">{paymentOptions.map(([name, status]) => <div className="payment-option" key={name}><span className="payment-radio" aria-hidden="true" /><div><strong>{name}</strong><small>{status}</small></div><span className="setup-label">Coming soon</span></div>)}</div>
-              <button className="button button-primary checkout-submit" type="button" onClick={finishDemoOrder}>Continue to thank-you preview <span aria-hidden="true">→</span></button>
+              {notice && <p className="account-error" role="alert">{notice}</p>}
+              <button className="button button-primary checkout-submit" type="button" onClick={finishDemoOrder} disabled={saving}>{saving ? "Saving preview..." : "Continue to thank-you preview"} <span aria-hidden="true">→</span></button>
               <p className="payment-disclaimer">This button only completes a local preview. It does not place an order, contact the store, or charge you.</p>
             </section>
             <aside className="order-summary checkout-summary">

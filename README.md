@@ -21,6 +21,13 @@ For a local build and publish from the repository root, run `npm ci`, `npm run b
 
 The Cloudflare account, Git connection, and custom domain must be configured in their respective dashboards; account credentials are not stored in this repository. Never alter existing main-site records as part of this work.
 
+### Customer accounts and order history
+
+- **Authentication:** Clerk handles email OTP sign-up and sign-in. In the Clerk dashboard, require email verification codes for sign-up and sign-in and disable password sign-in. Set `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` for the Next.js build and `CLERK_SECRET_KEY` as a private Worker secret. Never commit either value.
+- **Account access:** Browsing and cart use remain available to guests; checkout, payment preview, confirmation, and account pages require a signed-in Clerk session.
+- **Order history:** Orders saved during the current demo checkout are persisted to Cloudflare D1 and scoped to the signed-in Clerk user. They are marked `preview`; they are not paid or confirmed orders until a real payment provider is connected.
+- **D1 setup:** Create a D1 database named `solarex-orders`, replace the placeholder `database_id` in `apps/store/wrangler.jsonc` with its ID, then apply `apps/store/migrations` with `npx wrangler d1 migrations apply solarex-orders --remote`. Use `--local` for the local database.
+
 ## Business data required before launch
 
 Product prices, stock, brands/models, technical specifications, warranties, datasheets, business contact details, shipping/returns rules, and privacy/terms text must come from the business owner or verified source records. The application must not seed invented product details or promise certifications.
