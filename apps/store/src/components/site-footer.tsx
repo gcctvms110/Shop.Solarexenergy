@@ -14,10 +14,11 @@ export function SiteFooter() {
         <div className="footer-links">
           <Link href="/products">Shop products</Link>
           <Link href="/compare">Compare</Link>
+          <Link href="/contact">Contact</Link>
           <Link href="/cart">Your cart</Link>
           <Link href="/sign-in">Account</Link>
         </div>
-        <p className="footer-demo">Frontend preview only. Orders, accounts and payments are not connected.</p>
+        <p className="footer-demo">Product orders, accounts and payments are still in preview and are not connected.</p>
       </div>
     </footer>
   );
