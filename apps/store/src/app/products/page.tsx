@@ -4,7 +4,11 @@ import { PageShell } from "@/components/page-shell";
 import { ProductCard } from "@/components/product-card";
 import { products } from "@/lib/products";
 
-export const metadata: Metadata = { title: "Solar products" };
+export const metadata: Metadata = {
+  title: "Solar Batteries & Inverters",
+  description: "Browse Solarex solar batteries and hybrid inverters. Filter products and compare listed prices and specifications.",
+  alternates: { canonical: "/products" },
+};
 
 type SearchParams = { q?: string; category?: string; sort?: string };
 

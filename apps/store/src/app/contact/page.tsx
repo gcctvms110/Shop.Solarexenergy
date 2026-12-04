@@ -4,6 +4,7 @@ import { PageShell } from "@/components/page-shell";
 export const metadata: Metadata = {
   title: "Contact us",
   description: "Contact Solarex Energy about solar batteries, inverters, and product availability.",
+  alternates: { canonical: "/contact" },
 };
 
 export default function ContactPage() {

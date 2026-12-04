@@ -1,5 +1,12 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { PageShell } from "@/components/page-shell";
+
+export const metadata: Metadata = {
+  title: "My account",
+  description: "Manage your Solarex account and view your order history.",
+  robots: { index: false, follow: false },
+};
 
 export default function AccountLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (

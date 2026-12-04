@@ -1,8 +1,15 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { PageShell } from "@/components/page-shell";
 import { ProductCard } from "@/components/product-card";
 import { ProductVisual } from "@/components/product-visual";
 import { products } from "@/lib/products";
+
+export const metadata: Metadata = {
+  title: "Solar Batteries & Hybrid Inverters",
+  description: "Explore Solarex solar batteries and hybrid inverters. Compare listed products and contact the team to confirm availability.",
+  alternates: { canonical: "/" },
+};
 
 export default function Home() {
   return (
