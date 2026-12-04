@@ -41,15 +41,29 @@ export default function CheckoutPage() {
 
   return (
     <PageShell>
-      <main className="container page-content">
-        <div className="checkout-progress"><span className="current">1. Details</span><span>2. Payment</span><span>3. Confirmation</span></div>
-        <div className="page-heading"><div><p className="eyebrow">GUEST CHECKOUT</p><h1>Delivery details</h1><p>Checkout is a local preview; details are not sent or saved.</p></div></div>
+      <main className="container page-content checkout-page">
+        <nav className="checkout-progress" aria-label="Checkout progress">
+          <span className="current"><b>1</b><span>Details</span></span>
+          <span><b>2</b><span>Payment</span></span>
+          <span><b>3</b><span>Thank you</span></span>
+        </nav>
+        <div className="checkout-intro">
+          <div>
+            <p className="eyebrow">GUEST CHECKOUT</p>
+            <h1>Delivery details</h1>
+            <p>Enter your details to review this order preview.</p>
+          </div>
+          <Link className="checkout-back-link" href="/cart">← Back to cart</Link>
+        </div>
         {!loaded ? <div className="empty-state">Loading your cart…</div> : rows.length === 0 ? (
           <div className="empty-state"><h2>Your cart is empty</h2><Link className="button button-primary" href="/products">Browse products</Link></div>
         ) : (
           <div className="checkout-layout">
             <form className="checkout-form" onSubmit={continueToPayment}>
-              <div className="demo-notice"><strong>Preview only</strong><span>This form sends no information and does not create a real order.</span></div>
+              <div className="checkout-form-heading">
+                <h2>Contact and delivery</h2>
+                <p>This preview does not save or send your personal details.</p>
+              </div>
               <div className="form-grid">
                 <label>Full name<input name="name" autoComplete="name" required /></label>
                 <label>Email address<input name="email" type="email" autoComplete="email" required /></label>
@@ -58,13 +72,14 @@ export default function CheckoutPage() {
                 <label className="field-wide">Delivery address<textarea name="address" autoComplete="street-address" rows={3} required /></label>
               </div>
               {notice && <p className="form-message" role="alert">{notice}</p>}
-              <button className="button button-primary" type="submit">Continue to payment</button>
+              <button className="button button-primary checkout-submit" type="submit">Continue to payment <span aria-hidden="true">→</span></button>
             </form>
-            <aside className="order-summary">
-              <h2>Your order</h2>
+            <aside className="order-summary checkout-summary">
+              <div className="checkout-summary-heading"><h2>Order summary</h2><span>PREVIEW</span></div>
               {rows.map(({ line, product }: { line: CartLine; product: Product }) => <div className="summary-line" key={product.id}><span>{product.name} × {line.quantity}</span><strong>{formatPrice(product.price * line.quantity)}</strong></div>)}
-              <div className="summary-total"><span>Subtotal</span><strong>{formatPrice(total)}</strong></div>
-              <p>Delivery charges and final availability are not calculated in this preview.</p>
+              <div className="summary-total"><span>Estimated total</span><strong>{formatPrice(total)}</strong></div>
+              <p className="checkout-summary-note">Final availability, delivery charges, and pricing will need confirmation from Solarex.</p>
+              <div className="checkout-preview-note"><span aria-hidden="true">ⓘ</span><span>This is a preview. No order or payment will be submitted.</span></div>
             </aside>
           </div>
         )}

@@ -26,28 +26,46 @@ export default function PaymentPage() {
 
   return (
     <PageShell>
-      <main className="container page-content">
-        <div className="checkout-progress"><span>1. Details</span><span className="current">2. Payment</span><span>3. Confirmation</span></div>
-        <div className="page-heading"><div><p className="eyebrow">PAYMENT PREVIEW</p><h1>Payment</h1><p>No payment methods are connected to this frontend.</p></div></div>
+      <main className="container page-content checkout-page">
+        <nav className="checkout-progress" aria-label="Checkout progress">
+          <span className="complete"><b>✓</b><span>Details</span></span>
+          <span className="current"><b>2</b><span>Payment</span></span>
+          <span><b>3</b><span>Thank you</span></span>
+        </nav>
+        <div className="checkout-intro">
+          <div>
+            <p className="eyebrow">PAYMENT</p>
+            <h1>Review your order</h1>
+            <p>Payment is not set up yet. No money will be collected.</p>
+          </div>
+          <Link className="checkout-back-link" href="/checkout">← Back to details</Link>
+        </div>
         {!order ? (
-          <div className="empty-state"><h2>No checkout in progress</h2><p>Start from your cart to review a demo order.</p><Link className="button button-primary" href="/cart">Return to cart</Link></div>
+          <div className="empty-state"><h2>No checkout in progress</h2><p>Start from your cart to review an order preview.</p><Link className="button button-primary" href="/cart">Return to cart</Link></div>
         ) : (
           <div className="checkout-layout">
-            <section className="checkout-form">
-              <div className="demo-notice warning"><strong>No payment will be taken</strong><span>Do not enter card numbers, bank details, passwords, or payment tokens here.</span></div>
-              <h2>Available after setup</h2>
-              <div className="payment-option-list">{paymentOptions.map(([name, status]) => <div className="payment-option" key={name}><span className="payment-radio" /><div><strong>{name}</strong><small>{status}</small></div><span className="setup-label">Not active</span></div>)}</div>
-              <button className="button button-primary" type="button" onClick={finishDemoOrder}>Complete demo order</button>
-              <p className="fine-print">This only creates a temporary confirmation in this browser session. It does not notify the store or charge you.</p>
+            <section className="checkout-form payment-panel">
+              <div className="payment-status">
+                <span className="payment-status-icon" aria-hidden="true">i</span>
+                <div><strong>Online payment is coming soon</strong><p>Payment setup is required before real orders can be placed.</p></div>
+              </div>
+              <div className="checkout-form-heading">
+                <h2>Payment methods</h2>
+                <p>These options will be available once checkout is connected.</p>
+              </div>
+              <div className="payment-option-list">{paymentOptions.map(([name, status]) => <div className="payment-option" key={name}><span className="payment-radio" aria-hidden="true" /><div><strong>{name}</strong><small>{status}</small></div><span className="setup-label">Coming soon</span></div>)}</div>
+              <button className="button button-primary checkout-submit" type="button" onClick={finishDemoOrder}>Continue to thank-you preview <span aria-hidden="true">→</span></button>
+              <p className="payment-disclaimer">This button only completes a local preview. It does not place an order, contact the store, or charge you.</p>
             </section>
-            <aside className="order-summary">
-              <h2>Order summary</h2>
+            <aside className="order-summary checkout-summary">
+              <div className="checkout-summary-heading"><h2>Order summary</h2><span>PREVIEW</span></div>
               {order.lines.map((line) => {
                 const product = getProductById(line.productId);
                 return product ? <div className="summary-line" key={line.productId}><span>{product.name} × {line.quantity}</span><strong>{formatPrice(product.price * line.quantity)}</strong></div> : null;
               })}
-              <div className="summary-total"><span>Preview total</span><strong>{formatPrice(order.total)}</strong></div>
-              <p>Order reference: {order.number}</p>
+              <div className="summary-total"><span>Estimated total</span><strong>{formatPrice(order.total)}</strong></div>
+              <p className="checkout-summary-note">Order reference: {order.number}</p>
+              <div className="checkout-preview-note"><span aria-hidden="true">ⓘ</span><span>No payment details are requested or stored.</span></div>
             </aside>
           </div>
         )}
